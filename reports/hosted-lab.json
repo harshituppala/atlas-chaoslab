@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "executed_at": "2026-10-28T14:59:51.776546+00:00",
+  "url": "https://atlas-review-lab.onrender.com",
+  "profile": "temporary-synthetic-lab",
+  "deployment_source": "39203a4f0b3945c0b38c619169bc34de6686d318",
+  "deployment_identity_scope": "Operator-supplied provider deployment record; not a runtime attestation.",
+  "verification_source_sha256": "59ae56205ca473d16b2343c48d8eb5b2de25f875676be4d7136044a77b570c48",
+  "status": "passed",
+  "elapsed_seconds": 15.265467792007257,
+  "observations": {
+    "https_workflow": true,
+    "cross_site_document_navigation": true,
+    "cross_site_api_and_write_refused": true,
+    "requirements": 8,
+    "independently_checked_source_spans": 14,
+    "all_initial_reviews_pending": true,
+    "human_review_and_stale_conflict": true,
+    "conflicting_evidence_approval_refused": true,
+    "session_isolation": true,
+    "secure_httponly_strict_host_cookie": true,
+    "origin_and_body_refusal": true,
+    "private_upload_api_absent": true,
+    "cached_analysis_reused": true,
+    "served_assets_sha256": {
+      "/assets/index-mze3JMtX.js": "a09847db155f5fa9e80d41d7de6bbc9d38846d5d3cfc6ee3c8e55535ed958d5a",
+      "/assets/index-Cd0MKExD.css": "f80185e7d294e27db7364ebb0aa0dca8763e5ce328c93841c11016b197877bfc"
+    }
+  },
+  "limits": [
+    "Small authored fictional baseline workflow; no model-quality claim.",
+    "No hosted restart, cold-start, ten-minute expiry, load or invoice test in this run.",
+    "Session/review history is intentionally temporary; full managed sign-in and durable service remain unfinished.",
+    "TLS validated through the client trust store; no exhaustive transport or security audit."
+  ]
+}

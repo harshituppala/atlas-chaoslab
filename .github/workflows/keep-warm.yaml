@@ -1,0 +1,15 @@
+name: Keep Public Demo Warm
+
+on:
+  schedule:
+    # Ping every 14 minutes Mon-Fri during North American business hours (11:00-23:59 UTC)
+    - cron: "*/14 11-23 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Warm Render demo instance
+        run: |
+          curl -fsS --max-time 60 -o /dev/null -w "HTTP %{http_code} in %{time_total}s\n" https://atlas-review-lab.onrender.com/ || true
