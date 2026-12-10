@@ -1,48 +1,46 @@
 # ATLAS and CHAOSLAB
 
 [![CI](https://github.com/harshituppala/atlas-chaoslab/actions/workflows/ci.yaml/badge.svg)](https://github.com/harshituppala/atlas-chaoslab/actions/workflows/ci.yaml)
-![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)
-![React + TypeScript](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react&logoColor=black)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-336791?logo=postgresql&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A request for proposal (RFP) asks for recovery within four hours. The supplier's capability register promises eight. Finding the related paragraph is easy; deciding whether it meets the requirement and proving why is a different problem.
+Two tools for checking AI answers against evidence. ATLAS helps a reviewer decide whether a supplier's documents actually meet each requirement. CHAOSLAB tests whether an AI's answer is backed by the right evidence, and keeps score.
 
-- **[ATLAS](src/atlas/README.md)** brings the requirement, source passage, and human review decision into one complete workspace (`Python`, `FastAPI`, `React`, `TypeScript`, `PostgreSQL`, `LangGraph`, optional `Amazon Bedrock`). It runs leased PostgreSQL jobs, transactional result publication, and version checked review updates to handle retries and concurrent edits safely.
-- **[CHAOSLAB](src/chaoslab/README.md)** independently evaluates and regression tests those workflows (`Python`, `pytest`). It scores extraction labels, evidence relations, citation spans, and missing predictions across saved runs and ships as a standalone evaluator usable without ATLAS.
+A request for proposal asks for recovery within four hours. The supplier's document promises eight. Finding the related paragraph is easy. Deciding whether it meets the requirement, and showing why, is the hard part, and it's the part language models get confidently wrong.
 
-**[Try ATLAS Live](https://atlas-review-lab.onrender.com)** · **[Inspect Recorded Failures](https://atlas-review-lab.onrender.com/?view=evaluation)** · **[Read the Case Study](docs/case-study.md)** · **[Reviewer Guide](docs/reviewer-guide.md)**
+This repository has two packages:
 
----
+- **[ATLAS](src/atlas/README.md)** is a review app. It puts a requirement, the source passage and a reviewer's decision side by side. FastAPI, React, PostgreSQL with pgvector, and an optional Amazon Bedrock path.
+- **[CHAOSLAB](src/chaoslab/README.md)** is an evaluation harness. It scores a model's label and its cited evidence separately, keeps every failure, and can compare saved runs without calling the model again. It installs on its own, with no third-party runtime dependencies.
 
-## Architecture Overview
+[Try the ATLAS demo](https://atlas-review-lab.onrender.com) or [read the evaluation report](docs/contractnli-evaluation.md).
+
+## The main result
+
+I ran Claude Haiku 4.5 on the ContractNLI benchmark: NDA clauses, each claim labelled entailed, contradicted or not mentioned, with the evidence spans that support it. The model, prompt and scoring were frozen before the test split was opened.
+
+| Split | Contracts | Claims | Label correct | Label and exact evidence |
+| --- | ---: | ---: | ---: | ---: |
+| Development | 61 | 1,037 | 77.4% | 48.7% |
+| Frozen test | 123 | 2,091 | 77.5% | 49.4% |
+
+About a third of the "correct" answers cite the wrong evidence or miss some of it. Contradictions were the weakest category: 90 of 220 were labelled correctly, and 49 were labelled as the opposite. A single accuracy number hides all of that, which is why CHAOSLAB reports the two scores separately.
+
+This is one model on one NDA corpus. It says nothing about RFP accuracy or unseen private documents.
 
 ```mermaid
 flowchart LR
-    Doc["PDF / DOCX / Text Input"] --> API["FastAPI Service\n(Auth, Validation, Leases)"]
-    API --> PG[("PostgreSQL + pgvector\nLeased Jobs & Versioned Reviews")]
-    PG --> Worker["Background Worker\nBM25 + pgvector Hybrid Retrieval\n(Reciprocal-Rank Fusion)"]
-    Worker -->|"Optional Model Path"| Bedrock["Amazon Bedrock / LangGraph\n(or Offline Extractive Baseline)"]
+    Doc["PDF / DOCX / text"] --> API["FastAPI\nauth, validation, leases"]
+    API --> PG[("PostgreSQL + pgvector\nleased jobs, versioned reviews")]
+    PG --> Worker["Worker\nBM25 + vector retrieval"]
+    Worker -->|optional| Bedrock["Amazon Bedrock\nor offline baseline"]
     Bedrock --> PG
-    PG --> UI["React + TypeScript Workbench\nSide-by-Side Excerpts & Decisions"]
-    PG --> Chaos["CHAOSLAB Evaluator\nSaved-Run Diffs & Failure Reports"]
+    PG --> UI["React review workbench"]
+    PG --> Chaos["CHAOSLAB\nsaved-run scoring and diffs"]
 ```
 
-## Measured evaluation
+## Running ATLAS locally
 
-| Benchmark / Check | Scope | Result | Notes |
-| --- | --- | --- | --- |
-| **Hybrid Retrieval (Dev Eval)** | 10 authored development queries | **Recall@3: 0.70 → 1.00** | BM25 + `pgvector` with reciprocal-rank fusion (small dev check, not a prod benchmark) |
-| **ContractNLI Dev Cohort** | 61 contracts, 1,037 claims (Claude Haiku 4.5) | **77.4%** label / **48.7%** joint exact-evidence | [Full report](docs/contractnli-evaluation.md); contradiction failures preserved |
-| **ContractNLI Frozen Test** | 123 contracts, 2,091 claims | **77.5%** label / **49.4%** joint exact-evidence | [Frozen test result](docs/contractnli-evaluation.md#frozen-test-result--october-26) (NDA benchmark, not end-to-end RFP accuracy) |
-| **Automated CI** | Backend API, PostgreSQL, Browser UI | **Revision scoped checks** | [CI workflow](.github/workflows/ci.yaml), [architecture](docs/architecture.md), [threat model](docs/threat-model.md) |
-
----
-
-## Run ATLAS Locally
-
-Requires Python 3.12+, Node 24, and pnpm 11.25.0. The baseline local mode needs no AWS account, Docker or model credentials:
+Needs Python 3.12+, Node 24 and pnpm. The local mode needs no AWS account, Docker or model credentials.
 
 ```sh
 python3.12 -m venv .runtime
@@ -52,11 +50,9 @@ pnpm --dir apps/web build
 make local
 ```
 
-Open `http://127.0.0.1:8000` and copy the workspace token from `var/local-workbench/credentials.json` into **Workspace token** (keep that file off camera). Uploaded originals, reviews, and audit history persist locally. See the [operator guide](docs/deployment.md) for PostgreSQL and separate API, worker, and migration roles.
+Open http://127.0.0.1:8000 and paste the workspace token from `var/local-workbench/credentials.json`. Uploads, reviews and audit history persist locally. [docs/deployment.md](docs/deployment.md) covers running the API, worker and migrations against a separate PostgreSQL.
 
-## Run CHAOSLAB
-
-With the project environment installed:
+## Running CHAOSLAB
 
 ```sh
 PYTHONPATH=src .runtime/bin/python -m chaoslab --output var/evaluation.json
@@ -64,15 +60,10 @@ PYTHONPATH=src .runtime/bin/python -m chaoslab.recovery --output var/recovery.js
 PYTHONPATH=src .runtime/bin/python -m pytest -q --basetemp=var/pytest-local
 ```
 
-- **Standalone reading-comprehension example:** [examples/reading-qa/README.md](examples/reading-qa/README.md) (SQuAD-style source-span checks without ATLAS or live model calls).
-- **Minimal fixture comparison:** [examples/review-regression/README.md](examples/review-regression/README.md) (compares four fixtures: correct, wrong decision, broken citation, and missing attempt).
+Two small examples run without ATLAS or any model calls: [a reading-comprehension check](examples/reading-qa/README.md) and [a four-answer regression comparison](examples/review-regression/README.md) covering a correct answer, a wrong decision, a broken citation and a missing attempt.
 
----
+## Notes
 
-## Public Demo Scope & Tradeoffs
-
-- **Public ATLAS Lab (`atlas-review-lab.onrender.com`):** Runs a restricted public profile with fictional sample documents and an offline extractive baseline (no file uploads or model credentials; session state resets on expiry/restart).
-- **Private Local Workbench:** Adds PDF/DOCX uploads, saved reviews, job history, audit events, optional Amazon Bedrock assessment, and locally verified Cognito sign-in.
-- **Why one repository?** ATLAS and CHAOSLAB are separate Python packages sharing fixtures and CI so application changes are regression-tested in the same commit. CHAOSLAB also builds as a dependency-free wheel.
-
-[Architecture](docs/architecture.md) · [Security Assumptions](docs/threat-model.md) · [Verification History](docs/STATUS.md)
+- **The public demo** uses fictional documents and the offline extractive baseline. It has no uploads and no model calls, and sessions reset. Uploads, saved reviews and the Bedrock path are in the local workbench.
+- **Why one repository?** The packages share fixtures and CI, so every change to ATLAS is regression-tested by CHAOSLAB in the same commit.
+- **More detail:** [architecture](docs/architecture.md), [threat model](docs/threat-model.md), [design decisions](docs/design-decisions.md).
