@@ -30,7 +30,8 @@ jobs:
             reports/ingestion-ci.json
             reports/ingestion-layout-ci.json
   browser:
-    runs-on: ubuntu-latest
+    # Match the Ubuntu version supported by the pinned Playwright release.
+    runs-on: ubuntu-24.04
     env:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/playwright
     steps:

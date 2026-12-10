@@ -49,7 +49,15 @@ PRIVATE_PARTS = {
     "dist-lab",
     "__pycache__",
 }
-PRIVATE_FILES = {"docs/interview-practice.md", "docs/portfolio-delivery.md", "docs/interview-notes.md", "docs/owner-rehearsal.md", "docs/skill-coverage.md", "docs/recording-checklist.md", "docs/participant-review.md"}
+PRIVATE_FILES = {
+    "docs/interview-practice.md",
+    "docs/portfolio-delivery.md",
+    "docs/interview-notes.md",
+    "docs/owner-rehearsal.md",
+    "docs/skill-coverage.md",
+    "docs/recording-checklist.md",
+    "docs/participant-review.md",
+}
 KEY_PATTERNS = [
     re.compile(rb"(?:AKIA|ASIA)[A-Z0-9]{16}"),
     re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
