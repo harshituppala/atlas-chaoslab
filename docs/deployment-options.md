@@ -1,4 +1,4 @@
-# Hosting decision — October 20, 2026
+# Hosting decision, October 20, 2026
 
 The [fictional ATLAS review lab](https://atlas-review-lab.onrender.com) runs on a free Render instance. The full workbench has verified local Cognito sign-in. It remains private while durable hosted storage and the deployed sign-in/recovery flow are unfinished.
 

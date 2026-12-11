@@ -67,7 +67,7 @@ These controls detect incomplete or inconsistent local files. They are not signa
 The optional [Bedrock runner](contract-model-runbook.md) uses the full project environment and a shared spending ledger. It does not change the independent evaluator wheel. Two live development attempts stopped during preflight, after eighteen and twenty-three validated responses. Those historical overlapping prefixes were incomplete. [The stopped-run record](../reports/contract-model-stopped.json) retains their costs, reservations and unresolved failure scope. A later explicit continuation completed the development cohort without changing either original attempt.
 
 
-## Complete development model comparison — October 26
+## Complete development model comparison, October 26
 
 The [model report](../reports/contract-model-development.json) covers all 61 development contracts and 1,037 claims. It combines 23 admitted saved responses with 38 new Bedrock responses from Claude Haiku 4.5. No answer was changed or selected based on its score. The original attempts and their full spending reservations remain intact.
 
@@ -90,7 +90,7 @@ The 38 new calls used 276,623 input and 16,366 output tokens, with a recorded in
 This is an NDA development task with externally authored annotations. It is not an untouched test, an RFP accuracy measurement, legal validation or a continuous 61-request run. The public corpus may have appeared in model training. Raw contracts, predictions and private provider records remain excluded from this repository. The [test protocol](contract-test-runbook.md) has since been frozen and its full input/cost plan admitted offline. The complete test result is recorded below.
 
 
-## Frozen test result — October 26
+## Frozen test result, October 26
 
 The [test report](../reports/contract-model-test.json) covers all 123 test contracts and 2,091 claims. The model, prompt, request/schema code, token limits, scorer and reporting rules were frozen before test JSON was first loaded. There was no selected subset, retry or post-test tuning.
 

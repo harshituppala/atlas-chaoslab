@@ -65,5 +65,6 @@ Two small examples run without ATLAS or any model calls: [a reading-comprehensio
 ## Notes
 
 - **The public demo** uses fictional documents and the offline extractive baseline. It has no uploads and no model calls, and sessions reset. Uploads, saved reviews and the Bedrock path are in the local workbench.
+- **Retrieval:** on ten authored paraphrase queries, keyword search alone (BM25) put the right excerpt in the top three for 7 of 10. Adding pgvector embeddings, merged with reciprocal rank fusion, found all ten. Embeddings alone also found all ten; the fusion keeps exact-term matches in play for queries where precise wording matters. Ten queries is only a smoke test: [report](reports/retrieval.json).
 - **Why one repository?** The packages share fixtures and CI, so every change to ATLAS is regression-tested by CHAOSLAB in the same commit.
 - **More detail:** [architecture](docs/architecture.md), [threat model](docs/threat-model.md), [design decisions](docs/design-decisions.md).
